@@ -20,13 +20,13 @@ authors:
     email: N.Ershaidat@ju.edu.jo
     orcid: "https://orcid.org/0000-0002-8953-5209"
     affiliation: >-
-      Department of Physics, Faculty of Science, The University of Jordan,
+      Department of Physics, School of Science, The University of Jordan,
       Amman, Jordan
 url: "https://github.com/mtalafha90/NucNetPy"
 repository-code: "https://github.com/mtalafha90/NucNetPy"
 license: GPL-3.0-or-later
 version: "1.2.0"
-date-released: "2026-11-19"
+date-released: "2026-12-19"
 doi: 10.5281/zenodo.20756797
 identifiers:
   - type: doi
