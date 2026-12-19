@@ -4,7 +4,7 @@ The changes in each release of NucNetPy. Every release is archived on Zenodo
 with its own DOI; [10.5281/zenodo.20756797](https://doi.org/10.5281/zenodo.20756797)
 covers all versions and resolves to the latest.
 
-## 1.2.0 (2026-11-19)
+## 1.2.0 (2026-12-19)
 
 ### Changed
 
@@ -68,6 +68,11 @@ covers all versions and resolves to the latest.
   BDF and with adaptive implicit Euler, and stops each integration after
   `--evolve-timeout` seconds; `--fd-limit` bounds the size up to which it
   times the finite-difference Jacobian.
+- `studies/aluminium_massive_stars/` repeats with NucNetPy the calculation of
+  aluminium in a 25-solar-mass star by Abdallah and Ershaidat (2024). It holds
+  the scripts, the input network and composition, the results and the
+  figures, with a README on how to reproduce them. Its `make_figures.py` also
+  draws Figure 1 of the article that presents NucNetPy.
 
 ## 1.1.1 (2026-11-17)
 

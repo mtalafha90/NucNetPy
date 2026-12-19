@@ -30,7 +30,12 @@ python validation/demonstration.py \
     --outdir results/
 
 Add ``--zone /path/to/zone.xml`` to additionally run the hydrogen-burning case
-on the composition stored in that zone file.
+on the composition stored in that zone file.  The article's zone holds the
+proto-solar abundances of Lodders (2003).  It is built as described in the
+NucNet Tools blog post "Modifying calculation input with NucNet Tools example
+codes" (B. S. Meyer, 13 July 2012), with the NucNet Tools program
+create_zone_xml_from_text:
+https://sourceforge.net/u/mbradle/blog/2012/07/modifying-calculation-input-with-nucnet-tools-example-codes/
 
 Without the database, ``--network validation/reference/si_burning_network.xml``
 runs the silicon-burning sections on the archived alpha chain, which is the

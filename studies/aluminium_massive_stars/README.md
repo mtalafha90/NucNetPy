@@ -160,6 +160,10 @@ beside NucNetPy's.
 
 ![Fig. 9](figures/fig9_comparison.png)
 
+Figure 1 of the article that presents NucNetPy is
+`figures/nucnetpy_article_fig1.pdf`. It shows the neon, oxygen and silicon
+panels of Fig. 9, drawn for print as vector graphics.
+
 ### The aluminium ratio
 
 R<sub>Al</sub> = X(²⁶Al)/X(²⁷Al) behaves as in the paper's Figs. 7 and 8:
@@ -239,7 +243,6 @@ Python 3.10 or later, NumPy, SciPy and, for the figures, matplotlib:
 ```bash
 git clone https://github.com/mtalafha90/NucNetPy.git
 cd NucNetPy
-git checkout claude/aluminium-massive-stars
 python -m pip install -e . matplotlib
 cd studies/aluminium_massive_stars
 
@@ -250,7 +253,8 @@ python run_stages.py --stages silicon --silicon-unit yr --max-change 0.01 \
     --tag silicon_year --from-results results_check           # silicon for 0.733 yr
 
 python summarise.py --check results_check    # results/comparison.md and .json
-python make_figures.py                       # figures/fig1_hydrogen.png ... fig9_comparison.png
+python make_figures.py                       # figures/fig1_hydrogen.png ... fig9_comparison.png,
+                                             # and figures/nucnetpy_article_fig1.pdf
 ```
 
 Each `run_stages.py` uses one processor core, so the four runs can go side by
@@ -346,12 +350,12 @@ the scripts' corrections (`reverse_rate_factor_reassigned`).
 | `fastnet.py` | NucNetPy's network equations at fixed temperature and density, evaluated as sparse matrices |
 | `run_stages.py` | Runs the six stages with NucNetPy |
 | `summarise.py` | Compares the results with the paper's values |
-| `make_figures.py` | Redraws Figs. 1–8 and draws Fig. 9 |
+| `make_figures.py` | Redraws Figs. 1–8, and draws Fig. 9 and Figure 1 of the NucNetPy article |
 | `results/` | The main run: the abundances through each stage (`<stage>.npz`), the run's settings and timings (`run_summary.json`), and the comparison with the paper (`comparison.md`, `comparison.json`) |
 | `results_check/` | The same with steps twice as large, to measure the step-size error |
 | `results_screened/` | The same with NucNetPy's SkyNet screening |
 | `results_silicon_year/` | Silicon burning for 0.733 years instead of days |
-| `figures/` | Figs. 1–9 |
+| `figures/` | Figs. 1–9, and Figure 1 of the NucNetPy article (`nucnetpy_article_fig1.pdf`) |
 | `data/network_reaclib_default2_20220329_z28.xml.gz` | The network, in the libnucnet XML format NucNetPy reads |
 | `data/initial_composition_lodders2003.json` | The initial mass fractions |
 | `data/provenance.json` | Versions, checksums and counts for both inputs |

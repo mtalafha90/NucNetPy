@@ -6,7 +6,9 @@ marks each final mass fraction the paper quotes in its text, so the two
 calculations can be compared by eye.  Figs. 7 and 8 show 26Al, 27Al and
 their ratio during the four advanced stages, against linear time, as in the
 paper.  A ninth figure, not in the paper, sets every final mass fraction the
-paper quotes beside NucNetPy's.  The figures are written to ``figures/``.
+paper quotes beside NucNetPy's.  Its neon, oxygen and silicon panels, drawn
+for print as a PDF, are Figure 1 of the article that presents NucNetPy
+(``nucnetpy_article_fig1.pdf``).  The figures are written to ``figures/``.
 
     python make_figures.py
     python make_figures.py --results results_screened --outdir figures_screened
@@ -221,41 +223,51 @@ def final_mass_fractions(results: Path, key: str):
             for s, y in zip(d["final_species"], d["final_y"])}
 
 
+def comparison_marks(surface: str) -> dict:
+    """The markers for NucNetPy, the paper and Iliadis on a background ``surface``."""
+    return {"nucnetpy": dict(marker="o", ms=7, mfc=PALETTE[0], mec=surface, mew=1.2,
+                             color=PALETTE[0]),
+            "paper": dict(marker="o", ms=8, mfc="none", mec=PALETTE[1], mew=1.6,
+                          color=PALETTE[1]),
+            "iliadis": dict(marker="D", ms=6, mfc="none", mec=PALETTE[2], mew=1.5,
+                            color=PALETTE[2])}
+
+
+def comparison_panel(ax, results: Path, stage, marks: dict, xlim):
+    """One stage: every final mass fraction the paper quotes, beside NucNetPy's."""
+    from common import ILIADIS_FINAL
+    ours = final_mass_fractions(results, stage.key)
+    names = list(PAPER_FINAL.get(stage.key, {}))
+    names += [n for n in ILIADIS_FINAL.get(stage.key, {}) if n not in names]
+    for row, name in enumerate(names):
+        ax.plot([ours.get(name, 0.0)], [row], ls="none", **marks["nucnetpy"], zorder=4)
+        if name in PAPER_FINAL.get(stage.key, {}):
+            ax.plot([PAPER_FINAL[stage.key][name]], [row], ls="none", **marks["paper"],
+                    zorder=3)
+        if name in ILIADIS_FINAL.get(stage.key, {}):
+            ax.plot([ILIADIS_FINAL[stage.key][name]], [row], ls="none",
+                    **marks["iliadis"], zorder=3)
+    ax.set_yticks(range(len(names)), [nuclide_label(n) for n in names])
+    ax.set_ylim(len(names) - 0.4, -0.6)
+    ax.set_xscale("log")
+    ax.set_xlim(*xlim)
+    ax.grid(True, axis="y", color=GRID, linewidth=0.6)
+    ax.set_title(stage.title, loc="left", fontsize=10, color=INK)
+
+
 def comparison_figure(results: Path, outdir: Path):
     """Every final mass fraction the paper quotes, beside NucNetPy's value."""
-    from common import ILIADIS_FINAL
     stages = [s for s in STAGES if (results / f"{s.key}.npz").exists()]
     fig, axes = plt.subplots(2, 3, figsize=(10.4, 6.6))
     fig.patch.set_facecolor(SURFACE)
-    marks = {"NucNetPy": dict(marker="o", ms=7, mfc=PALETTE[0], mec=SURFACE, mew=1.2,
-                              color=PALETTE[0]),
-             "Paper": dict(marker="o", ms=8, mfc="none", mec=PALETTE[1], mew=1.6,
-                           color=PALETTE[1]),
-             "Iliadis (2015), as quoted": dict(marker="D", ms=6, mfc="none",
-                                               mec=PALETTE[2], mew=1.5,
-                                               color=PALETTE[2])}
+    marks = comparison_marks(SURFACE)
     for ax, stage in zip(axes.flat, stages):
         style(ax)
-        ours = final_mass_fractions(results, stage.key)
-        names = list(PAPER_FINAL.get(stage.key, {}))
-        names += [n for n in ILIADIS_FINAL.get(stage.key, {}) if n not in names]
-        for row, name in enumerate(names):
-            ax.plot([ours.get(name, 0.0)], [row], ls="none", **marks["NucNetPy"],
-                    zorder=4)
-            if name in PAPER_FINAL.get(stage.key, {}):
-                ax.plot([PAPER_FINAL[stage.key][name]], [row], ls="none",
-                        **marks["Paper"], zorder=3)
-            if name in ILIADIS_FINAL.get(stage.key, {}):
-                ax.plot([ILIADIS_FINAL[stage.key][name]], [row], ls="none",
-                        **marks["Iliadis (2015), as quoted"], zorder=3)
-        ax.set_yticks(range(len(names)), [nuclide_label(n) for n in names])
-        ax.set_ylim(len(names) - 0.4, -0.6)
-        ax.set_xscale("log")
-        ax.set_xlim(1e-5, 2.0)
-        ax.grid(True, axis="y", color=GRID, linewidth=0.6)
-        ax.set_title(stage.title, loc="left", fontsize=10, color=INK)
+        comparison_panel(ax, results, stage, marks, (1e-5, 2.0))
         ax.set_xlabel("Final mass fraction")
-    handles = [Line2D([], [], ls="none", label=k, **v) for k, v in marks.items()]
+    labels = {"nucnetpy": "NucNetPy", "paper": "Paper",
+              "iliadis": "Iliadis (2015), as quoted"}
+    handles = [Line2D([], [], ls="none", label=labels[k], **v) for k, v in marks.items()]
     fig.legend(handles=handles, loc="upper right", ncol=3, frameon=False, fontsize=9.5,
                labelcolor=INK)
     fig.suptitle("Final mass fractions quoted by the paper, beside NucNetPy's",
@@ -263,6 +275,44 @@ def comparison_figure(results: Path, outdir: Path):
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     path = outdir / "fig9_comparison.png"
     fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
+#: The stages of Figure 1 of the article that presents NucNetPy.
+ARTICLE_STAGES = ("neon", "oxygen", "silicon")
+
+
+def article_figure(results: Path, outdir: Path, suffix: str = ".pdf", dpi: int = 1000):
+    """Figure 1 of the article that presents NucNetPy.
+
+    These are the neon, oxygen and silicon panels of Fig. 9, drawn for print:
+    6.6 inches wide like the article's other figures, on a white background
+    and with a legend.  A PDF holds vector graphics, which stay sharp at any
+    size; with ``suffix=".png"`` the figure is drawn at ``dpi`` dots per inch.
+    """
+    white = "#ffffff"
+    fig, axes = plt.subplots(1, 3, figsize=(6.6, 2.7), sharex=True, layout="constrained")
+    fig.patch.set_facecolor(white)
+    marks = comparison_marks(white)
+    for ax, key in zip(axes, ARTICLE_STAGES):
+        style(ax)
+        ax.set_facecolor(white)
+        comparison_panel(ax, results, STAGE_BY_KEY[key], marks, (1e-4, 2.0))
+        ax.set_xticks(10.0 ** np.arange(-4, 1))
+    fig.supxlabel("Final mass fraction", fontsize=10, color=INK)
+    labels = {"nucnetpy": "NucNetPy",
+              "paper": "NucNet Tools (Abdallah and Ershaidat 2024)",
+              "iliadis": "Iliadis (2015)"}
+    handles = [Line2D([], [], ls="none", label=labels[k], **v) for k, v in marks.items()]
+    fig.legend(handles=handles, loc="outside upper center", ncol=3, frameon=False,
+               fontsize=9, labelcolor=INK)
+    path = outdir / f"nucnetpy_article_fig1{suffix}"
+    # TrueType fonts in the PDF, which publishers accept, and no creation
+    # date, so that drawing the figure again gives the same file.
+    with matplotlib.rc_context({"pdf.fonttype": 42}):
+        fig.savefig(path, dpi=dpi, facecolor=white,
+                    metadata={"CreationDate": None} if suffix == ".pdf" else None)
     plt.close(fig)
     return path
 
@@ -283,6 +333,8 @@ def main() -> int:
         print("wrote", figure8(args.results, args.outdir).name)
     if all((args.results / f"{s.key}.npz").exists() for s in STAGES):
         print("wrote", comparison_figure(args.results, args.outdir).name)
+    if all((args.results / f"{k}.npz").exists() for k in ARTICLE_STAGES):
+        print("wrote", article_figure(args.results, args.outdir).name)
     return 0
 
 
