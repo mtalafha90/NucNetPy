@@ -239,7 +239,6 @@ Python 3.10 or later, NumPy, SciPy and, for the figures, matplotlib:
 ```bash
 git clone https://github.com/mtalafha90/NucNetPy.git
 cd NucNetPy
-git checkout claude/aluminium-massive-stars
 python -m pip install -e . matplotlib
 cd studies/aluminium_massive_stars
 
