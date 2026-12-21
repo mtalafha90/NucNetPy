@@ -67,7 +67,7 @@ If you use this package in scientific work, please cite it via its archived
 release and acknowledge the original NucNet Tools / libnucnet ecosystem and the
 JINA reaction-rate database that provides the nuclear data.
 
-**DOI:** [10.5281/zenodo.20756797](https://doi.org/10.5281/zenodo.20756797)
+**DOI:** [10.5281/zenodo.25472344](https://doi.org/10.5281/zenodo.25472344)
 (all versions; it always resolves to the latest release). Each release also
 has its own DOI, listed on the Zenodo page and in [`CHANGELOG.md`](CHANGELOG.md):
 that of 1.1.1 is
@@ -79,7 +79,7 @@ that of 1.1.1 is
   title   = {NucNetPy: a pure-Python nuclear reaction-network package},
   version = {1.2.0},
   url     = {https://github.com/mtalafha90/NucNetPy},
-  doi     = {10.5281/zenodo.20756797},
+  doi     = {10.5281/zenodo.25472344},
   year    = {2026}
 }
 ```
